@@ -1,4 +1,6 @@
 name: CI
+# Thin caller — the CI logic (restore + build + test) lives in
+# s-b-repo/ci-automation (_reuse-ci-dotnet.yml), so improvements there apply here automatically.
 on:
   push:
     branches: [main]
@@ -8,17 +10,5 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  dotnet:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-      - name: Restore
-        run: dotnet restore
-      - name: Build
-        run: dotnet build --no-restore -c Release
-      - name: Test (report-only)
-        run: dotnet test --no-build -c Release --verbosity minimal
-        continue-on-error: true
+  ci:
+    uses: s-b-repo/ci-automation/.github/workflows/_reuse-ci-dotnet.yml@main
